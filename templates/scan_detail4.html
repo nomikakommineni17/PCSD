@@ -1,0 +1,150 @@
+{% extends 'base4.html' %}
+{% block title %}Scan Report — {{ result.scan_id }}{% endblock %}
+
+{% block head %}
+<style>
+.back-bar { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.report-hdr {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:18px 22px; margin-bottom:20px;
+  display:flex; align-items:center; gap:14px;
+}
+.rh-av   { width:48px; height:48px; border-radius:50%; background:var(--surface3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.rh-name { font-size:16px; font-weight:700; color:white; margin-bottom:3px; }
+.rh-meta { display:flex; gap:12px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
+.rh-id   { font-family:monospace; font-size:11px; color:var(--muted); background:var(--surface2); border:1px solid var(--border); padding:3px 9px; border-radius:6px; white-space:nowrap; margin-left:auto; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.result-banner {
+  border-radius:var(--radius); padding:14px 18px;
+  display:flex; align-items:center; gap:12px; margin-bottom:18px;
+}
+.result-banner.plaque { background:rgba(248,113,113,0.07); border:1.5px solid rgba(248,113,113,0.3); }
+.result-banner.normal { background:rgba(52,211,153,0.07);  border:1.5px solid rgba(52,211,153,0.3); }
+.rb-label { font-size:17px; font-weight:800; }
+.rb-label.plaque { color:var(--red); }
+.rb-label.normal { color:var(--green); }
+.rb-sub   { font-size:12px; color:var(--muted2); }
+.conf-row  { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+.conf-pct  { font-size:20px; font-weight:800; }
+.conf-pct.plaque { color:var(--red); }
+.conf-pct.normal { color:var(--green); }
+.conf-bar  { height:7px; background:var(--surface3); border-radius:4px; overflow:hidden; }
+.conf-fill { height:100%; border-radius:4px; }
+.conf-fill.plaque { background:linear-gradient(90deg,#ef4444,var(--red)); }
+.conf-fill.normal { background:linear-gradient(90deg,#059669,var(--green)); }
+.prec-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+.prec-list li {
+  display:flex; align-items:flex-start; gap:9px; font-size:13px; color:var(--muted2);
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:9px; padding:9px 13px; line-height:1.55;
+}
+.prec-check { color:var(--green); font-weight:700; flex-shrink:0; }
+.ct-img { width:100%; border-radius:12px; border:1px solid var(--border); object-fit:cover; min-height:250px; display:block; }
+.ct-ph  { height:250px; display:flex; align-items:center; justify-content:center; font-size:48px; background:var(--surface2); border-radius:12px; }
+.meta-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.meta-row:last-child { border-bottom:none; }
+.meta-row .mk { color:var(--muted); }
+.meta-row .mv { color:white; font-weight:600; }
+.cm-img    { width:100%; border-radius:10px; border:1px solid var(--border); display:block; }
+.print-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); font-size:12px; font-weight:600; color:var(--muted2); cursor:pointer; margin-left:auto; transition:all 0.18s; }
+.print-btn:hover { color:white; border-color:var(--border2); }
+@media(max-width:700px){ .detail-grid{ grid-template-columns:1fr; } }
+@media print { .back-bar,.print-btn,.nav{ display:none!important; } body{ background:white; color:#111; } }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page">
+  <div class="back-bar">
+    {% if session.role == 'doctor' %}
+      <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost btn-sm">← Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('patient_dashboard') }}" class="btn btn-ghost btn-sm">← My Reports</a>
+    {% endif %}
+    <button class="print-btn" onclick="window.print()">🖨 Print Report</button>
+  </div>
+
+  <div class="report-hdr">
+    <div class="rh-av">{{ '👨' if result.patient_gender == 'Male' else '👩' }}</div>
+    <div>
+      <div class="rh-name">{{ result.patient_name }}</div>
+      <div class="rh-meta">
+        <span>Age {{ result.patient_age }}</span>
+        <span>{{ result.patient_gender }}</span>
+        <span>ID: {{ result.patient_id }}</span>
+        <span>⚕ {{ result.doctor_name }}</span>
+        <span>📅 {{ result.date_only }}</span>
+      </div>
+    </div>
+    <span class="rh-id">{{ result.scan_id }}</span>
+  </div>
+
+  <div class="result-banner {{ 'plaque' if result.is_plaque else 'normal' }}">
+    <div style="font-size:28px">{{ '⚠️' if result.is_plaque else '✅' }}</div>
+    <div>
+      <div class="rb-label {{ 'plaque' if result.is_plaque else 'normal' }}">
+        {{ 'Plaque Detected' if result.is_plaque else 'No Plaque Detected' }}
+      </div>
+      <div class="rb-sub">{{ result.stenosis }}</div>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">🎯 AI Confidence</div>
+        <div class="conf-row">
+          <span style="font-size:12.5px;color:var(--muted)">Model certainty</span>
+          <span class="conf-pct {{ 'plaque' if result.is_plaque else 'normal' }}">{{ result.confidence }}%</span>
+        </div>
+        <div class="conf-bar">
+          <div class="conf-fill {{ 'plaque' if result.is_plaque else 'normal' }}" style="width:{{ result.confidence }}%"></div>
+        </div>
+      </div>
+
+      {% if result.conf_matrix_url %}
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">🔬 Prediction Matrix</div>
+        <img src="{{ result.conf_matrix_url }}" alt="Prediction Matrix" class="cm-img">
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">
+          <span style="color:#14b8a6">■</span> Teal = correct &nbsp;·&nbsp;
+          <span style="color:#f87171">■</span> Coral = error
+        </p>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-title">📋 Clinical Recommendations</div>
+        <ul class="prec-list">
+          {% for p in result.precautions %}<li><span class="prec-check">✓</span>{{ p }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">🩻 CT Scan Image</div>
+        {% if result.img_url %}
+          <img src="{{ url_for('static', filename=result.img_url) }}" alt="CT Scan" class="ct-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="ct-ph" style="display:none">🫀</div>
+        {% else %}
+          <div class="ct-ph">🫀</div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔎 Report Details</div>
+        <div class="meta-row"><span class="mk">Scan ID</span>     <span class="mv">{{ result.scan_id }}</span></div>
+        <div class="meta-row"><span class="mk">Patient</span>     <span class="mv">{{ result.patient_name }}</span></div>
+        <div class="meta-row"><span class="mk">Analysed by</span> <span class="mv">{{ result.doctor_name }}</span></div>
+        <div class="meta-row"><span class="mk">Date</span>        <span class="mv">{{ result.timestamp }}</span></div>
+        <div class="meta-row"><span class="mk">Diagnosis</span>
+          <span class="mv" style="color:{{ '#f87171' if result.is_plaque else '#34d399' }}">{{ result.label }}</span>
+        </div>
+        <div class="meta-row"><span class="mk">Confidence</span>  <span class="mv">{{ result.confidence }}%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

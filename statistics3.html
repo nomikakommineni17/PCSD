@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics — Plaque Classification System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f4f8;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: linear-gradient(90deg, #1a3c5e, #2d6a9f);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 62px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar .brand {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .navbar .nav-links { display: flex; align-items: center; gap: 6px; list-style: none; }
+        .navbar .nav-links a {
+            color: rgba(255,255,255,0.88);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+        .navbar .nav-links a:hover   { background: rgba(255,255,255,0.15); color: white; }
+        .navbar .nav-user {
+            color: rgba(255,255,255,0.75);
+            font-size: 12.5px;
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+        .navbar .logout-link { color: #fca5a5 !important; }
+        .navbar .logout-link:hover { background: rgba(239,68,68,0.2) !important; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, #1a3c5e 0%, #1a8fc1 100%);
+            color: white;
+            text-align: center;
+            padding: 28px 20px 22px;
+        }
+        .page-header h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+        .page-header p  { font-size: 13px; opacity: 0.8; margin-top: 5px; }
+
+        /* ── MAIN ── */
+        .main-content {
+            max-width: 1100px;
+            margin: 36px auto;
+            padding: 0 24px 48px;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            padding: 30px;
+            margin-bottom: 28px;
+        }
+        .card h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a3c5e;
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e8f0f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── METRICS GRID ── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .metric-tile {
+            background: linear-gradient(135deg, #eef3f9, #dce9f5);
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .metric-tile .m-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a3c5e;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        .metric-tile .m-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── GRAPH IMAGES ── */
+        .graph-img {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        /* ── BACK BUTTON ── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            background: #1a3c5e;
+            color: white;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #14304e; }
+
+        @media (max-width: 700px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">PLAQUE CLASSIFICATION &amp; STENOSIS DETECTION</a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}">About Us</a></li>
+            {% if session.username %}
+                <li><span class="nav-user">👤 {{ session.username }} · {{ session.role | capitalize }}</span></li>
+                <li><a href="{{ url_for('logout') }}" class="logout-link">Logout</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>MODEL STATISTICS &amp; PERFORMANCE</h1>
+        <p>RCNN Plaque Classification — Detailed Analytics</p>
+    </div>
+
+    <div class="main-content">
+
+        <!-- Performance Metrics -->
+        <div class="card">
+            <h2>📈 Performance Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-tile">
+                    <div class="m-value">{{ "%.1f"|format(metrics['Accuracy']) }}%</div>
+                    <div class="m-label">Accuracy</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="m-value">{{ "%.1f"|format(metrics['Precision']) }}%</div>
+                    <div class="m-label">Precision</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="m-value">{{ "%.1f"|format(metrics['Recall']) }}%</div>
+                    <div class="m-label">Recall</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="m-value">{{ "%.1f"|format(metrics['F1 Score']) }}%</div>
+                    <div class="m-label">F1 Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confusion Matrix -->
+        <div class="card">
+            <h2>🔬 Confusion Matrix</h2>
+            <img src="{{ conf_path }}" alt="Confusion Matrix" class="graph-img">
+        </div>
+
+        <!-- Training Graph -->
+        <div class="card">
+            <h2>📊 Training History</h2>
+            <img src="{{ training_graph }}" alt="Training Graph" class="graph-img">
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-btn">← Back to Home</a>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Classification Result</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        .result ul {
+            list-style-type: decimal;
+            line-height: 1.5;
+        }
+        /* Health message */
+        .health-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 18px 24px;
+            margin: 20px 0;
+            font-size: 17px;
+            font-weight: bold;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Error message */
+        .error-message {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-size: 16px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Navbar user info */
+        .nav-user {
+            font-size: 13px;
+            color: #cce0f5;
+            padding: 4px 8px;
+        }
+        .nav-user .role-tag {
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+        .logout-link { color: #ffcccc !important; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand-title">
+            <a href="{{ url_for('home') }}">PLAQUE CLASSIFICATION AND STENOSIS DETECTION</a>
+        </div>
+        <ul class="menu">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}" target="_blank">About Us</a></li>
+            {% if session.username %}
+                <li class="nav-user">
+                    👤 {{ session.username }}
+                    <span class="role-tag">{{ session.role | capitalize }}</span>
+                </li>
+                <li><a href="{{ url_for('logout') }}" class="logout-link">Logout</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="header">
+        <div class="title_">
+            <h1>AI BASED SYSTEM FOR ENHANCED CORONARY CT</h1>
+            <h1 class="title_1">&nbsp;ANGIOGRAPHY</h1>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="container">
+            <h1 id="head2">Plaque Classification Result</h1>
+
+            {% if error %}
+                <div class="error-message">⚠️ {{ error }}</div>
+            {% endif %}
+
+            {% if health_message %}
+                <div class="health-message">🎉 {{ health_message }}</div>
+            {% endif %}
+
+            <div class="result">
+                <h2>Predicted Category:</h2>
+                <p><span style="color:#FF0000; font-weight:bold;">{{ predicted_class }}</span></p>
+
+                <h2>Stenosis Result:</h2>
+                <p><span style="color:#FF0000; font-weight:bold;">{{ stenosis_result }}</span></p>
+
+                <h2>Precautions:</h2>
+                <ul>
+                    {% for item in precautions %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="image_">
+            <div class="image_name"><p>{{ image_file }}</p></div>
+            <div class="image_file">
+                <img src="{{ url_for('uploaded_file', filename=image_file) }}"
+                     alt="Uploaded Image" id="xray_img">
+            </div>
+            <br>
+            <div class="feedback">
+                <h2>Are you satisfied with the result?</h2>
+                <div class="feedback_">
+                    <input type="radio" name="satisfied" value="yes" id="satisfied_yes"> Yes
+                    <input type="radio" name="satisfied" value="no"  id="satisfied_no">  No
+                </div>
+                <br>
+                {% if show_statistics %}
+                    <a href="{{ url_for('display_statistics') }}">Check Statistics</a>
+                {% endif %}
+                <a href="{{ url_for('home') }}">Click Here To Upload Another Image</a>
+            </div>
+        </div>
+    </div>
+    <br><br>
+</body>
+</html>

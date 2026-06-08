@@ -1,0 +1,156 @@
+{% extends 'base4.html' %}
+{% block title %}Statistics{% endblock %}
+
+{% block head %}
+<style>
+.page-title { font-size:21px; font-weight:700; color:white; margin-bottom:4px; }
+.page-sub   { font-size:13.5px; color:var(--muted); margin-bottom:28px; }
+
+.metric-tile {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:28px 20px; text-align:center;
+  position:relative; overflow:hidden;
+}
+.metric-tile::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+}
+.metric-tile.total::before  { background:var(--accent); }
+.metric-tile.plaque::before { background:var(--red); }
+.metric-tile.normal::before { background:var(--green); }
+.metric-icon  { font-size:22px; display:block; margin-bottom:10px; }
+.metric-value { font-size:38px; font-weight:800; line-height:1; margin-bottom:6px; letter-spacing:-1px; }
+.metric-tile.total  .metric-value { color:var(--accent); }
+.metric-tile.plaque .metric-value { color:var(--red); }
+.metric-tile.normal .metric-value { color:var(--green); }
+.metric-label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; }
+
+.graph-img { width:100%; border-radius:12px; border:1px solid var(--border); display:block; }
+.graph-caption { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+
+/* Recent scan rows */
+.scan-row {
+  display:flex; align-items:center; gap:14px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:11px 14px; margin-bottom:9px;
+  text-decoration:none; transition:all 0.18s;
+}
+.scan-row:hover { background:var(--surface3); border-color:var(--border2); }
+.scan-row-thumb {
+  width:72px; height:58px; border-radius:7px; object-fit:cover;
+  border:1px solid var(--border); flex-shrink:0; background:var(--bg);
+}
+.scan-row-ph {
+  width:72px; height:58px; border-radius:7px; flex-shrink:0;
+  background:var(--surface3); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; color:var(--muted);
+}
+.scan-row-info { flex:1; min-width:0; }
+.scan-row-name { font-size:13.5px; font-weight:600; color:white; margin-bottom:2px; }
+.scan-row-meta { font-size:11.5px; color:var(--muted); }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page">
+
+  <div class="page-title">
+    📊 {% if session.role == 'doctor' %}My Scan Statistics{% else %}My Report Statistics{% endif %}
+  </div>
+  <div class="page-sub">
+    {% if session.role == 'doctor' %}
+      Summary of CT scans you have uploaded and analysed.
+    {% else %}
+      AI analysis results from your CT scan reports.
+      <span class="badge badge-blue" style="margin-left:8px">Read-only</span>
+    {% endif %}
+  </div>
+
+  <!-- 3 scan count tiles (no Accuracy / Precision) -->
+  <div class="grid-3" style="margin-bottom:28px">
+    <div class="metric-tile total">
+      <span class="metric-icon">🩻</span>
+      <div class="metric-value">{{ total_scans }}</div>
+      <div class="metric-label">Total Scans</div>
+    </div>
+    <div class="metric-tile plaque">
+      <span class="metric-icon">⚠️</span>
+      <div class="metric-value">{{ plaque_count }}</div>
+      <div class="metric-label">Plaque Detected</div>
+    </div>
+    <div class="metric-tile normal">
+      <span class="metric-icon">✅</span>
+      <div class="metric-value">{{ normal_count }}</div>
+      <div class="metric-label">Normal Results</div>
+    </div>
+  </div>
+
+  <!-- Training graph -->
+  {% if training_graph %}
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-title">📈 Model Training History</div>
+    <img src="{{ training_graph }}" alt="Training History" class="graph-img">
+    <p class="graph-caption">Accuracy and loss across training epochs — shows how the model improved during training</p>
+  </div>
+  {% else %}
+  <div class="card" style="margin-bottom:24px;background:rgba(56,189,248,0.03);border-color:rgba(56,189,248,0.1)">
+    <div class="card-title">📈 Model Training History</div>
+    <div style="text-align:center;padding:28px;color:var(--muted);font-size:13px">
+      <div style="font-size:30px;margin-bottom:12px">📁</div>
+      Training graph will appear here once the model is trained.<br>
+      <span style="font-size:11.5px">Place
+        <code style="color:var(--accent);background:var(--surface2);padding:1px 5px;border-radius:4px">history.pckl</code>
+        in the <code style="color:var(--accent);background:var(--surface2);padding:1px 5px;border-radius:4px">model/</code> folder.
+      </span>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent scans with prediction matrix thumbnails -->
+  <div class="card">
+    <div class="card-title">
+      🕐 Recent Scans &amp; Prediction Matrices
+      <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--muted)">Click to view full report</span>
+    </div>
+
+    {% if recent_scans %}
+      {% for s in recent_scans %}
+      <a href="{{ url_for('scan_detail', scan_id=s.scan_id) }}" class="scan-row">
+        {% if s.conf_matrix_url %}
+          <img src="{{ s.conf_matrix_url }}" alt="Matrix" class="scan-row-thumb"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="scan-row-ph" style="display:none">📊</div>
+        {% else %}
+          <div class="scan-row-ph">📊</div>
+        {% endif %}
+        <div class="scan-row-info">
+          <div class="scan-row-name">{{ s.patient_name }}</div>
+          <div class="scan-row-meta">
+            {{ s.scan_id }} &nbsp;·&nbsp; {{ s.date_only }} &nbsp;·&nbsp; {{ s.confidence }}% confidence
+          </div>
+        </div>
+        <span class="badge {{ 'badge-red' if s.is_plaque else 'badge-green' }}">
+          {{ '⚠ Plaque' if s.is_plaque else '✓ Normal' }}
+        </span>
+        <span style="color:var(--muted);font-size:18px;margin-left:6px">›</span>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center;padding:36px;color:var(--muted);font-size:13.5px">
+        <div style="font-size:32px;margin-bottom:12px">🩻</div>
+        No scans yet — upload a CT scan to see results here.
+      </div>
+    {% endif %}
+  </div>
+
+  <div style="margin-top:20px;display:flex;gap:12px">
+    {% if session.role == 'doctor' %}
+      <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('patient_dashboard') }}" class="btn btn-ghost">← My Reports</a>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

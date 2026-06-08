@@ -1,0 +1,17 @@
+
+
+tensorflow==2.15.0
+keras==2.15.0
+numpy==1.23.5
+protobuf==3.20.3
+flask
+opencv-python
+Pillow
+scikit-learn
+seaborn
+matplotlib
+pandas
+scikit-image
+scipy
+imageio
+numpy==1.23.5

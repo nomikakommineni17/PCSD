@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Plaque Classification System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #f0f4f8;
+        }
+
+        /* Left decorative panel */
+        .left-panel {
+            width: 45%;
+            background: linear-gradient(160deg, #1a3c5e 0%, #2d6a9f 60%, #1a8fc1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 40px;
+            color: white;
+        }
+        .left-panel .heart { font-size: 56px; margin-bottom: 20px; }
+        .left-panel h1 {
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        .left-panel p {
+            font-size: 13.5px;
+            font-weight: 300;
+            text-align: center;
+            opacity: 0.85;
+            line-height: 1.7;
+        }
+        .feature-list {
+            margin-top: 32px;
+            list-style: none;
+            width: 100%;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            opacity: 0.9;
+        }
+        .feature-list li:last-child { border-bottom: none; }
+        .feature-list .icon { font-size: 17px; flex-shrink: 0; }
+
+        /* Right login panel */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-card h2 {
+            font-size: 26px;
+            color: #1a3c5e;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .login-card .subtitle {
+            font-size: 13.5px;
+            color: #6b7280;
+            margin-bottom: 28px;
+        }
+
+        /* Role selector */
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+        .role-btn {
+            flex: 1;
+            padding: 14px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+        .role-btn .icon   { font-size: 26px; display: block; margin-bottom: 5px; }
+        .role-btn .label  { font-size: 13px; font-weight: 600; color: #374151; display: block; }
+        .role-btn .access { font-size: 11px; color: #9ca3af; margin-top: 3px; display: block; }
+        .role-btn:hover   { border-color: #1a3c5e; background: #f8fafc; }
+        .role-btn.active  {
+            border-color: #1a3c5e;
+            background: #eef3f9;
+        }
+        .role-btn.active .label { color: #1a3c5e; }
+
+        /* Form fields */
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
+        }
+        .form-group input:focus {
+            border-color: #1a3c5e;
+            box-shadow: 0 0 0 3px rgba(26,60,94,0.08);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: #1a3c5e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 4px;
+        }
+        .btn-login:hover  { background: #14304e; }
+        .btn-login:active { transform: scale(0.99); }
+
+        /* Flash messages */
+        .flash {
+            padding: 11px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
+        .flash.danger  { background:#fde8e8; color:#9b1c1c; border:1px solid #fca5a5; }
+        .flash.warning { background:#fffbeb; color:#92400e; border:1px solid #fcd34d; }
+        .flash.info    { background:#e0f2fe; color:#075985; border:1px solid #7dd3fc; }
+
+        @media (max-width: 700px) {
+            .left-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Left decorative panel -->
+    <div class="left-panel">
+        <div class="heart">❤️</div>
+        <h1>AI-Based System For Enhanced Coronary CT Angiography </h1>
+        <p>Advanced plaque classification and stenosis detection.</p>
+        <ul class="feature-list">
+            <li><span class="icon">🔬</span> Plaque detection</li>
+            <li><span class="icon">📊</span> Stenosis severity analysis</li>
+            <li><span class="icon">🩺</span> Doctor: full statistics &amp; graphs</li>
+            <li><span class="icon">🧑‍⚕️</span> Patient: instant scan results</li>
+        </ul>
+    </div>
+
+    <!-- Right login panel -->
+    <div class="right-panel">
+        <div class="login-card">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Select your role and sign in to continue</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Role selector (visual only — username determines actual role) -->
+            <div class="role-selector">
+                <div class="role-btn active" id="btn-doctor" onclick="setRole('doctor', this)">
+                    <span class="icon">🩺</span>
+                    <span class="label">Doctor</span>
+                    <span class="access">Full statistics access</span>
+                </div>
+                <div class="role-btn" id="btn-patient" onclick="setRole('patient', this)">
+                    <span class="icon">🧑‍⚕️</span>
+                    <span class="label">Patient</span>
+                    <span class="access">Scan results only</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('login_page') }}">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-login">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function setRole(role, el) {
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            // Clear fields when switching roles
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('username').focus();
+        }
+    </script>
+</body>
+</html>

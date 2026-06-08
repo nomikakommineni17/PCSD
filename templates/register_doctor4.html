@@ -1,0 +1,133 @@
+{% extends 'base4.html' %}
+{% block title %}Doctor Registration{% endblock %}
+
+{% block head %}
+<style>
+body {
+  display:flex; align-items:center; justify-content:center; min-height:100vh;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(56,189,248,0.09) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 85%, rgba(14,165,233,0.06) 0%, transparent 50%), var(--bg);
+}
+.box {
+  width:100%; max-width:480px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:22px; padding:40px 38px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.5);
+}
+.box-logo {
+  width:60px; height:60px; border-radius:16px;
+  background:linear-gradient(135deg,#0ea5e9,#0369a1);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; margin:0 auto 16px;
+  box-shadow:0 8px 24px rgba(14,165,233,0.35);
+}
+.box-title { text-align:center; font-size:20px; font-weight:700; color:white; margin-bottom:4px; }
+.box-sub   { text-align:center; font-size:13px; color:var(--muted); margin-bottom:8px; }
+.role-pill {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:fit-content; margin:0 auto 24px;
+  background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25);
+  color:var(--accent); font-size:11px; font-weight:700;
+  padding:4px 14px; border-radius:20px; text-transform:uppercase; letter-spacing:0.7px;
+}
+.form-input.is-error, .form-select.is-error {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.12);
+}
+.field-error {
+  color:#fca5a5; font-size:11.5px; margin-top:5px; display:flex; align-items:center; gap:5px;
+}
+.field-error::before { content:'⚠'; font-size:12px; }
+.flash-success {
+  background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3);
+  color:var(--green); border-radius:10px; padding:11px 14px;
+  font-size:13px; margin-bottom:18px; text-align:center;
+}
+.flash-error {
+  background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3);
+  color:#fca5a5; border-radius:10px; padding:11px 14px;
+  font-size:13px; margin-bottom:18px; text-align:center;
+}
+.submit { width:100%; padding:13px; margin-top:6px; font-size:14px; }
+.alt-links { margin-top:20px; display:flex; flex-direction:column; gap:8px; text-align:center; font-size:13px; color:var(--muted); }
+.alt-links a { color:var(--accent); text-decoration:none; font-weight:600; }
+.alt-links a:hover { text-decoration:underline; }
+.pw-hint { font-size:11px; color:var(--muted); margin-top:4px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="box">
+  <div class="box-logo">🩺</div>
+  <div class="box-title">Doctor Registration</div>
+  <div class="box-sub">Create your doctor account to get started</div>
+  <div class="role-pill">⚕ Doctor Access</div>
+
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <div class="{% if 'successfully' in msgs[0] %}flash-success{% else %}flash-error{% endif %}">
+        {{ msgs[0] }}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" novalidate>
+
+    <div class="form-group">
+      <label class="form-label">Full Name *</label>
+      <input class="form-input {{ 'is-error' if errors.name }}"
+             type="text" name="name"
+             value="{{ form.name or '' }}"
+             placeholder="e.g. Dr. Arjun Mehta"
+             required autocomplete="name">
+      {% if errors.name %}<div class="field-error">{{ errors.name }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Username *</label>
+      <input class="form-input {{ 'is-error' if errors.username }}"
+             type="text" name="username"
+             value="{{ form.username or '' }}"
+             placeholder="Min 4 chars, letters/numbers/underscore"
+             required autocomplete="username" style="letter-spacing:0.5px">
+      {% if errors.username %}<div class="field-error">{{ errors.username }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Department *</label>
+      <select class="form-select {{ 'is-error' if errors.dept }}" name="dept" required>
+        <option value="">Select Department</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {{ 'selected' if form.dept == d }}>{{ d }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.dept %}<div class="field-error">{{ errors.dept }}</div>{% endif %}
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input class="form-input {{ 'is-error' if errors.password }}"
+               type="password" name="password"
+               placeholder="Min 6 chars" required>
+        <div class="pw-hint">At least 1 letter + 1 number</div>
+        {% if errors.password %}<div class="field-error">{{ errors.password }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password *</label>
+        <input class="form-input {{ 'is-error' if errors.password }}"
+               type="password" name="confirm_password"
+               placeholder="Repeat password" required>
+      </div>
+    </div>
+
+    <button class="btn btn-primary submit" type="submit">Create Account →</button>
+  </form>
+
+  <div class="alt-links">
+    <span>Already have an account? <a href="{{ url_for('login_doctor') }}">Sign in →</a></span>
+    <span>Are you a patient? <a href="{{ url_for('login_patient') }}">Patient login →</a></span>
+  </div>
+</div>
+{% endblock %}

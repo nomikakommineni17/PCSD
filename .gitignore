@@ -1,0 +1,9 @@
+venv/
+plaq/
+model/
+uploads/
+.vscode/
+__pycache__/
+*.pyc
+*.db
+Dataset/

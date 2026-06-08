@@ -1,0 +1,174 @@
+{% extends 'base4.html' %}
+{% block title %}Upload CT Scan{% endblock %}
+
+{% block head %}
+<style>
+.upload-grid { display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+.drop-zone {
+  border: 2px dashed rgba(56,189,248,0.3); border-radius: 14px;
+  padding: 34px 20px; text-align: center; cursor: pointer; transition: all 0.2s;
+  background: rgba(56,189,248,0.03);
+}
+.drop-zone:hover, .drop-zone.over { border-color: var(--accent); background: rgba(56,189,248,0.08); }
+.drop-icon { font-size: 36px; display: block; margin-bottom: 10px; }
+.drop-zone h3 { font-size: 14px; font-weight: 600; color: white; margin-bottom: 5px; }
+.drop-zone p  { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+#file-in { display: none; }
+.browse { display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px;
+  background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+  border-radius: 8px; color: var(--accent); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.browse:hover { background: rgba(56,189,248,0.22); }
+.img-preview { display: none; text-align: center; }
+.img-preview img { max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--border); }
+.img-preview .fn { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.img-preview .change { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; margin-top: 4px; display: inline-block; }
+
+/* patient selector */
+.patient-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+  transition: all 0.18s; margin-bottom: 8px;
+}
+.patient-card:hover { border-color: var(--border2); background: var(--surface3); }
+.patient-card.selected { border-color: var(--accent); background: rgba(56,189,248,0.08); box-shadow: 0 0 0 3px rgba(56,189,248,0.12); }
+.pc-radio { display: none; }
+.pc-av { width: 38px; height: 38px; border-radius: 50%; background: var(--surface3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.pc-name { font-size: 13.5px; font-weight: 600; color: white; }
+.pc-meta { font-size: 11.5px; color: var(--muted); }
+.pc-id { font-family: monospace; font-size: 11px; color: var(--accent); background: var(--surface3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 5px; margin-left: auto; white-space: nowrap; }
+.no-patients-msg { text-align:center; padding: 32px 20px; color: var(--muted); font-size: 13px; }
+.submit-btn-wrap { margin-top: 20px; }
+
+@media (max-width: 780px) { .upload-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page">
+  <div style="margin-bottom:22px">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:20px;font-weight:700;color:white;margin-bottom:4px">🩻 Upload CT Scan</h1>
+    <p style="font-size:13.5px;color:var(--muted)">Select a patient and upload their coronary CT angiography image for AI analysis.</p>
+  </div>
+
+  {% if not patients %}
+    <div class="card" style="text-align:center;padding:60px 24px">
+      <div style="font-size:40px;margin-bottom:14px">👥</div>
+      <div style="font-size:15px;font-weight:600;color:white;margin-bottom:8px">No patients registered yet</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Register a patient first before uploading a scan.</div>
+      <a href="{{ url_for('register_patient_route') }}" class="btn btn-primary">＋ Register Patient</a>
+    </div>
+  {% else %}
+
+  <form method="POST" enctype="multipart/form-data" id="form">
+    <div class="upload-grid">
+
+      <!-- LEFT: Patient selector -->
+      <div class="card">
+        <div class="card-title">Step 1 — Select Patient</div>
+        {% for pid, p in patients.items() %}
+          <label>
+            <input type="radio" name="patient_id" value="{{ pid }}" class="pc-radio"
+                   id="p_{{ pid }}" {{ 'checked' if selected == pid }} required>
+            <div class="patient-card" id="lbl_{{ pid }}">
+              <div class="pc-av">{{ '👨' if p.gender == 'Male' else '👩' }}</div>
+              <div>
+                <div class="pc-name">{{ p.name }}</div>
+                <div class="pc-meta">Age {{ p.age }} · {{ p.gender }}{% if p.blood_group %} · {{ p.blood_group }}{% endif %}</div>
+              </div>
+              <span class="pc-id">{{ pid }}</span>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+
+      <!-- RIGHT: Upload -->
+      <div class="card">
+        <div class="card-title">Step 2 — Upload CT Image</div>
+
+        <div class="drop-zone" id="dz" onclick="document.getElementById('file-in').click()">
+          <span class="drop-icon">🫀</span>
+          <h3>Drop CT image here</h3>
+          <p>PNG, JPG or JPEG · Max 16 MB</p>
+          <label class="browse" onclick="event.stopPropagation()">
+            📁 Browse Files
+            <input type="file" name="file" id="file-in" accept=".png,.jpg,.jpeg" required>
+          </label>
+        </div>
+
+        <div class="img-preview" id="prev">
+          <img id="prev-img" src="" alt="CT preview">
+          <div class="fn" id="prev-fn"></div>
+          <span class="change" onclick="resetImg()">↺ Change image</span>
+        </div>
+
+        <div class="submit-btn-wrap">
+          <button class="btn btn-primary" id="sub-btn" type="submit"
+                  style="width:100%;justify-content:center;padding:14px;font-size:14px">
+            🔬 Analyse & Save to Patient Record
+          </button>
+          <div style="text-align:center;margin-top:10px;font-size:11.5px;color:var(--muted)">
+            Result is automatically linked to the selected patient
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+<script>
+// Patient card visual selection
+document.querySelectorAll('.pc-radio').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('selected'));
+    if (r.checked) document.getElementById('lbl_' + r.value).classList.add('selected');
+  });
+  if (r.checked) document.getElementById('lbl_' + r.value).classList.add('selected');
+});
+
+// Image drop/preview
+const dz = document.getElementById('dz');
+const fi = document.getElementById('file-in');
+const pv = document.getElementById('prev');
+
+fi.addEventListener('change', showPreview);
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  if (e.dataTransfer.files.length) { fi.files = e.dataTransfer.files; showPreview(); }
+});
+
+function showPreview() {
+  const f = fi.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('prev-img').src = e.target.result;
+    document.getElementById('prev-fn').textContent = f.name + ' · ' + (f.size/1024).toFixed(0) + ' KB';
+    pv.style.display = 'block'; dz.style.display = 'none';
+  };
+  r.readAsDataURL(f);
+}
+function resetImg() {
+  fi.value = ''; pv.style.display = 'none'; dz.style.display = '';
+}
+
+// Pre-select patient from URL param
+const urlPid = new URLSearchParams(location.search).get('pid');
+if (urlPid) {
+  const r = document.getElementById('p_' + urlPid);
+  if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+}
+
+document.getElementById('form')?.addEventListener('submit', () => {
+  const btn = document.getElementById('sub-btn');
+  btn.disabled = true; btn.textContent = '⏳ Analysing…';
+});
+</script>
+{% endblock %}

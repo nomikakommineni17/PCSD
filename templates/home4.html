@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Based System for Enhanced Coronary CT Angiography</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #060f1e;
+  --surface:  #0d1b2e;
+  --surface2: #132338;
+  --border:   rgba(56,189,248,0.12);
+  --border2:  rgba(56,189,248,0.28);
+  --accent:   #38bdf8;
+  --accent-d: #0ea5e9;
+  --green:    #34d399;
+  --red:      #f87171;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --muted2:   #94a3b8;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.bg-grid {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(56,189,248,0.12) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.4;
+}
+.bg-orb {
+  position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.14;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.bg-orb-1 { width: 650px; height: 650px; top: -180px; left: -120px; background: #0ea5e9; }
+.bg-orb-2 { width: 420px; height: 420px; bottom: -100px; right: -80px; background: #0369a1; animation-delay: -5s; }
+.bg-orb-3 { width: 280px; height: 280px; top: 45%; left: 58%; background: #34d399; opacity: 0.06; animation-delay: -8s; }
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(28px,18px) scale(1.07); }
+}
+
+.ecg-wrap {
+  position: absolute; bottom: 0; left: 0; width: 100%; overflow: hidden; opacity: 0.07;
+}
+.ecg-path { animation: ecg-scroll 8s linear infinite; }
+@keyframes ecg-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── NAVBAR ── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(6,15,30,0.78);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  height: 62px;
+  display: flex; align-items: center;
+  padding: 0 40px;
+}
+.nav-brand {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.75);
+  text-decoration: none; letter-spacing: 0.2px;
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+  animation: pulse-ring 2.2s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(56,189,248,0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(56,189,248,0); }
+  100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); }
+}
+.nav-links { margin-left: auto; }
+.nav-links a {
+  color: var(--muted2); font-size: 13px; font-weight: 500;
+  padding: 6px 14px; border-radius: 8px; text-decoration: none; transition: all 0.18s;
+}
+.nav-links a:hover { color: white; background: var(--surface2); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: calc(100vh - 62px);
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  align-items: center;
+  gap: 0;
+  padding: 60px 72px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* LEFT */
+.hero-left { display: flex; flex-direction: column; align-items: flex-start; }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(56,189,248,0.22);
+  color: var(--accent);
+  font-size: 10.5px; font-weight: 600;
+  padding: 5px 14px; border-radius: 20px;
+  letter-spacing: 1.4px; text-transform: uppercase;
+  margin-bottom: 24px;
+  animation: fade-up 0.55s ease both;
+}
+.eyebrow-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); animation: pulse-ring 2.2s ease-out infinite;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: white;
+  margin-bottom: 22px;
+  animation: fade-up 0.55s 0.1s ease both;
+  letter-spacing: -0.3px;
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(100deg, var(--accent) 0%, #7dd3fc 55%, var(--green) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 14.5px; color: var(--muted2);
+  line-height: 1.78; margin-bottom: 44px;
+  max-width: 460px;
+  animation: fade-up 0.55s 0.18s ease both;
+}
+
+/* LOGIN CARDS */
+.login-cards {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  animation: fade-up 0.55s 0.28s ease both;
+}
+
+.login-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+  background: rgba(13,27,46,0.92);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-decoration: none;
+  transition: all 0.26s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(10px);
+  min-width: 200px;
+}
+.login-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 14px;
+  opacity: 0; transition: opacity 0.26s;
+}
+.login-card.doctor::before  { background: radial-gradient(ellipse at 0% 50%, rgba(56,189,248,0.1) 0%, transparent 60%); }
+.login-card.patient::before { background: radial-gradient(ellipse at 0% 50%, rgba(52,211,153,0.09) 0%, transparent 60%); }
+.login-card:hover::before   { opacity: 1; }
+.login-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 44px rgba(0,0,0,0.4); }
+.login-card.doctor:hover  { border-color: rgba(56,189,248,0.38); }
+.login-card.patient:hover { border-color: rgba(52,211,153,0.32); }
+
+.card-ico {
+  width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+  position: relative; z-index: 1;
+  transition: transform 0.26s cubic-bezier(0.34,1.56,0.64,1);
+}
+.login-card:hover .card-ico { transform: scale(1.12) rotate(-4deg); }
+.doctor  .card-ico { background: linear-gradient(135deg,#0ea5e9,#0369a1); box-shadow: 0 6px 18px rgba(14,165,233,0.3); }
+.patient .card-ico { background: linear-gradient(135deg,#059669,#065f46); box-shadow: 0 6px 18px rgba(5,150,105,0.3); }
+
+.card-text { position: relative; z-index: 1; }
+.card-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+  text-transform: uppercase; margin-bottom: 2px;
+}
+.doctor  .card-label { color: var(--accent); }
+.patient .card-label { color: var(--green); }
+.card-name { font-size: 14.5px; font-weight: 600; color: white; margin-bottom: 2px; }
+.card-hint { font-size: 11px; color: var(--muted); }
+
+.card-arrow {
+  margin-left: auto; font-size: 18px; color: var(--muted);
+  position: relative; z-index: 1;
+  transition: transform 0.22s, color 0.22s;
+}
+.login-card:hover .card-arrow { transform: translateX(3px); color: white; }
+
+/* FEATURES */
+.features-row {
+  display: flex; gap: 20px; margin-top: 38px; flex-wrap: wrap;
+  animation: fade-up 0.55s 0.38s ease both;
+}
+.feat {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--muted2);
+}
+.feat-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.feat:nth-child(1) .feat-dot { background: var(--accent); }
+.feat:nth-child(2) .feat-dot { background: var(--green); }
+.feat:nth-child(3) .feat-dot { background: #fbbf24; }
+.feat:nth-child(4) .feat-dot { background: #a78bfa; }
+
+/* ── RIGHT — illustration ── */
+.hero-right {
+  display: flex; align-items: center; justify-content: center;
+  animation: fade-left 0.7s 0.2s ease both;
+  position: relative;
+}
+@keyframes fade-left {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.illus-wrap { position: relative; width: 340px; height: 340px; }
+
+.illus-ring {
+  position: absolute; inset: -16px; border-radius: 50%;
+  border: 1px solid rgba(56,189,248,0.13);
+  animation: spin-slow 24s linear infinite;
+}
+.illus-ring-2 {
+  position: absolute; inset: -34px; border-radius: 50%;
+  border: 1px dashed rgba(56,189,248,0.07);
+  animation: spin-slow 36s linear infinite reverse;
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.illus-ring::before {
+  content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 12px var(--accent);
+}
+
+.illus-circle {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, #0d2d4a 0%, #060f1e 72%);
+  border: 1px solid rgba(56,189,248,0.18);
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(14,165,233,0.1), inset 0 0 60px rgba(6,15,30,0.8);
+}
+
+.illus-svg { width: 100%; height: 100%; }
+
+.scan-sweep {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none;
+}
+.scan-sweep::after {
+  content: ''; position: absolute; left: 50%; top: 0;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.05) 100%);
+  transform-origin: left center;
+  animation: sweep 5s linear infinite;
+}
+@keyframes sweep {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.badge-float {
+  position: absolute;
+  background: rgba(13,27,46,0.92);
+  border: 1px solid var(--border2);
+  border-radius: 10px; padding: 8px 12px;
+  backdrop-filter: blur(10px);
+  animation: float-bob 4s ease-in-out infinite alternate;
+}
+.badge-float-1 { top: 16px; right: -12px; animation-delay: 0s; }
+.badge-float-2 { bottom: 36px; left: -16px; animation-delay: -2s; }
+.bf-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 2px; }
+.bf-val   { font-size: 14px; font-weight: 700; }
+.badge-float-1 .bf-val { color: var(--red); }
+.badge-float-2 .bf-val { color: var(--green); }
+@keyframes float-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+/* ── FOOTER ── */
+.footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 20px;
+  font-size: 11.5px; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 28px 52px; text-align: center; }
+  .hero-left { align-items: center; }
+  .hero-sub  { max-width: 100%; }
+  .login-cards { justify-content: center; }
+  .features-row { justify-content: center; }
+  .hero-right { margin-top: 44px; }
+  .illus-wrap { width: 280px; height: 280px; }
+}
+@media (max-width: 480px) {
+  .nav { padding: 0 18px; }
+  .hero { padding: 28px 16px 40px; }
+  .login-card { min-width: 100%; }
+  .illus-wrap { width: 240px; height: 240px; }
+  .badge-float-1 { right: -4px; }
+  .badge-float-2 { left: -4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="ecg-wrap">
+    <svg viewBox="0 0 2880 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="80" style="width:200%">
+      <polyline class="ecg-path"
+        points="0,40 200,40 240,40 260,8 280,72 300,8 320,40 480,40 560,40 600,40 640,18 660,62 680,18 700,40 880,40 960,40 1000,40 1040,8 1060,72 1080,8 1100,40 1280,40 1360,40 1400,40 1440,18 1460,62 1480,18 1500,40 1680,40 1760,40 1800,40 1840,8 1860,72 1880,8 1900,40 2080,40 2160,40 2200,40 2240,18 2260,62 2280,18 2300,40 2480,40 2560,40 2600,40 2640,8 2660,72 2680,8 2700,40 2880,40"
+        fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    </svg>
+  </div>
+</div>
+
+<nav class="nav">
+  <a href="#" class="nav-brand">
+    <div class="brand-pulse"></div>
+    AI-Based Coronary CT Angiography System
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('about') }}">About</a>
+  </div>
+</nav>
+
+<section class="hero">
+
+  <!-- LEFT COLUMN -->
+  <div class="hero-left">
+
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      AI-Powered Medical Imaging
+    </div>
+
+    <h1 class="hero-title">
+      AI-Based System for<br>
+      <em>Enhanced Coronary</em><br>
+      CT Angiography
+    </h1>
+
+    <p class="hero-sub">
+      Automated plaque detection and stenosis analysis using deep learning —
+      empowering cardiologists with faster, more accurate diagnoses.
+    </p>
+
+    <div class="login-cards">
+      <a href="{{ url_for('login_doctor') }}" class="login-card doctor">
+        <div class="card-ico">🩺</div>
+        <div class="card-text">
+          <div class="card-label">Doctor</div>
+          <div class="card-name">Doctor Portal</div>
+          <div class="card-hint">Manage patients & scans</div>
+        </div>
+        <span class="card-arrow">›</span>
+      </a>
+
+      <a href="{{ url_for('login_patient') }}" class="login-card patient">
+        <div class="card-ico">🫀</div>
+        <div class="card-text">
+          <div class="card-label">Patient</div>
+          <div class="card-name">Patient Portal</div>
+          <div class="card-hint">View your CT reports</div>
+        </div>
+        <span class="card-arrow">›</span>
+      </a>
+    </div>
+
+    <div class="features-row">
+      <span class="feat"><span class="feat-dot"></span>CNN Deep Learning</span>
+      <span class="feat"><span class="feat-dot"></span>Instant Analysis</span>
+      <span class="feat"><span class="feat-dot"></span>Plaque Detection</span>
+      <span class="feat"><span class="feat-dot"></span>Secure Access</span>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN — Coronary heart illustration -->
+  <div class="hero-right">
+    <div class="illus-wrap">
+
+      <div class="illus-ring"></div>
+      <div class="illus-ring-2"></div>
+
+      <div class="illus-circle">
+        <div class="scan-sweep"></div>
+
+        <svg class="illus-svg" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hGlow" cx="50%" cy="48%" r="50%">
+              <stop offset="0%"   stop-color="#1a3d5c" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#060f1e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="aGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"   stop-color="#f87171"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+            <linearGradient id="pGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="softBlur">
+              <feGaussianBlur stdDeviation="2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- CT scanner rings -->
+          <circle cx="170" cy="170" r="148" fill="none" stroke="rgba(56,189,248,0.06)" stroke-width="1"/>
+          <circle cx="170" cy="170" r="133" fill="none" stroke="rgba(56,189,248,0.05)" stroke-width="1" stroke-dasharray="4 7"/>
+          <circle cx="170" cy="170" r="118" fill="none" stroke="rgba(56,189,248,0.07)" stroke-width="1"/>
+
+          <!-- Tick marks -->
+          <g stroke="rgba(56,189,248,0.22)" stroke-width="1.5">
+            <line x1="170" y1="22"  x2="170" y2="34"/>
+            <line x1="170" y1="306" x2="170" y2="318"/>
+            <line x1="22"  y1="170" x2="34"  y2="170"/>
+            <line x1="306" y1="170" x2="318" y2="170"/>
+            <line x1="65"  y1="65"  x2="74"  y2="74"/>
+            <line x1="266" y1="65"  x2="275" y2="74"/>
+            <line x1="65"  y1="275" x2="74"  y2="266"/>
+            <line x1="266" y1="275" x2="275" y2="266"/>
+          </g>
+
+          <!-- Heart glow -->
+          <ellipse cx="170" cy="185" rx="88" ry="82" fill="url(#hGlow)"/>
+
+          <!-- HEART BODY -->
+          <path d="
+            M 170 252
+            C 146 232, 92 204, 82 168
+            C 70 130, 88 98, 118 95
+            C 138 93, 155 105, 165 122
+            C 168 114, 170 108, 170 105
+            C 170 108, 172 114, 175 122
+            C 185 105, 202 93, 222 95
+            C 252 98, 270 130, 258 168
+            C 248 204, 194 232, 170 252 Z
+          " fill="#b91c1c" opacity="0.88" filter="url(#softBlur)"/>
+
+          <!-- Heart sheen -->
+          <path d="M 145 118 C 138 113, 128 111, 120 115 C 110 121, 106 133, 109 145"
+            fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- AORTA -->
+          <path d="M 170 105 C 170 84, 180 68, 196 58 C 209 49, 222 52, 226 62"
+            fill="none" stroke="url(#aGrad)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+          <path d="M 226 62 C 240 66, 244 78, 240 90 C 236 102, 224 106, 214 104"
+            fill="none" stroke="url(#aGrad)" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- LEFT CORONARY ARTERY (LAD) -->
+          <path d="M 162 138 C 155 153, 148 172, 145 193 C 142 212, 144 228, 148 241"
+            fill="none" stroke="url(#aGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#glow)"/>
+          <!-- LAD branches -->
+          <path d="M 152 178 C 140 183, 128 183, 119 187"
+            fill="none" stroke="url(#aGrad)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 148 204 C 137 208, 127 207, 118 211"
+            fill="none" stroke="url(#aGrad)" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- RIGHT CORONARY ARTERY (RCA) -->
+          <path d="M 178 142 C 190 153, 202 168, 208 188 C 214 207, 212 225, 206 238"
+            fill="none" stroke="url(#aGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#glow)"/>
+          <!-- RCA branch -->
+          <path d="M 204 196 C 216 198, 227 195, 235 199"
+            fill="none" stroke="url(#aGrad)" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- ★ PLAQUE on LAD ★ -->
+          <ellipse cx="149" cy="188" rx="8" ry="5" fill="url(#pGrad)" opacity="0.95"
+            transform="rotate(-22, 149, 188)" filter="url(#softBlur)"/>
+          <ellipse cx="151" cy="186" rx="5" ry="3" fill="#fde68a" opacity="0.8"
+            transform="rotate(-22, 151, 186)"/>
+
+          <!-- AI detection bounding box -->
+          <rect x="138" y="178" width="24" height="20" rx="3"
+            fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.92"/>
+          <g stroke="#fbbf24" stroke-width="1.5" opacity="0.92">
+            <path d="M138 182 L138 178 L142 178"/>
+            <path d="M158 178 L162 178 L162 182"/>
+            <path d="M138 194 L138 198 L142 198"/>
+            <path d="M158 198 L162 198 L162 194"/>
+          </g>
+          <!-- Label chip -->
+          <rect x="137" y="166" width="30" height="11" rx="3" fill="#f59e0b" opacity="0.93"/>
+          <text x="152" y="175" font-size="6.5" font-family="monospace" fill="#111" text-anchor="middle" font-weight="700">PLAQUE</text>
+
+          <!-- CT CROSS-SECTION inset (bottom-right) -->
+          <g transform="translate(240, 234)">
+            <circle cx="0" cy="0" r="36" fill="rgba(6,15,30,0.9)" stroke="rgba(56,189,248,0.32)" stroke-width="1"/>
+            <text x="0" y="-22" font-size="6.5" font-family="monospace" fill="rgba(56,189,248,0.65)" text-anchor="middle">CT SECTION</text>
+            <!-- Artery wall -->
+            <circle cx="0" cy="0" r="15" fill="none" stroke="#c0392b" stroke-width="5" opacity="0.72"/>
+            <!-- Lumen -->
+            <circle cx="0" cy="0" r="8.5" fill="rgba(100,180,220,0.22)" stroke="rgba(56,189,248,0.55)" stroke-width="1"/>
+            <!-- Plaque deposit -->
+            <path d="M -4 -13 A 15 15 0 0 1 7 -11 L 5 -5 A 8 8 0 0 0 -2 -7 Z"
+              fill="url(#pGrad)" opacity="0.92"/>
+            <circle cx="1" cy="-9" r="3" fill="#fde68a" opacity="0.65"/>
+            <text x="0" y="27" font-size="6" font-family="monospace" fill="#f87171" text-anchor="middle">STENOSIS</text>
+          </g>
+
+          <!-- EKG pulse line top-left -->
+          <polyline
+            points="38,55 52,55 58,41 64,69 70,41 76,55 92,55"
+            fill="none" stroke="rgba(56,189,248,0.52)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="38" cy="55" r="2" fill="rgba(56,189,248,0.6)"/>
+
+          <!-- Neural dots (subtle AI overlay) -->
+          <g opacity="0.15" fill="#38bdf8">
+            <circle cx="78"  cy="114" r="2.5"/>
+            <circle cx="92"  cy="102" r="2"/>
+            <circle cx="258" cy="114" r="2.5"/>
+            <circle cx="244" cy="102" r="2"/>
+          </g>
+          <g opacity="0.1" stroke="#38bdf8" stroke-width="0.8">
+            <line x1="78"  y1="114" x2="92"  y2="102"/>
+            <line x1="78"  y1="114" x2="105" y2="122"/>
+            <line x1="258" y1="114" x2="244" y2="102"/>
+            <line x1="258" y1="114" x2="232" y2="122"/>
+          </g>
+
+        </svg>
+      </div><!-- illus-circle -->
+
+      <!-- Floating badges -->
+      <div class="badge-float badge-float-1">
+        <div class="bf-label">Plaque Risk</div>
+        <div class="bf-val">⚠ High</div>
+      </div>
+      <div class="badge-float badge-float-2">
+        <div class="bf-label">Artery Status</div>
+        <div class="bf-val">✓ Analysed</div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<footer class="footer">
+  AI-Based System for Enhanced Coronary CT Angiography &nbsp;·&nbsp; For clinical demonstration purposes only
+</footer>
+
+</body>
+</html>

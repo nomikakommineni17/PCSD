@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI BASED SYSTEM FOR ENHANCED CORONARY CT ANGIOGRAPHY</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6f9;
+            color: #1a1a2e;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: #2e8b9a;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand-title a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .menu { list-style: none; display: flex; gap: 24px; }
+        .menu li a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .menu li a:hover { opacity: 0.75; }
+
+        /* ── PAGE TITLE ── */
+        .page-title {
+            text-align: center;
+            padding: 28px 20px 10px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #1a1a2e;
+        }
+        .page-title span { color: #2e8b9a; }
+
+        /* ── MAIN LAYOUT ── */
+        .main-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1100px;
+            margin: 20px auto 40px;
+            padding: 0 40px;
+            gap: 40px;
+        }
+
+        /* ── LEFT SIDE ── */
+        .left-panel { flex: 1; }
+
+        #desc {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #1a1a2e;
+            margin-bottom: 24px;
+        }
+        #desc .highlight { color: #2e8b9a; }
+
+        .upload-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .upload-note {
+            font-size: 13px;
+            color: #e63946;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* File input styled as button */
+        .file-input-wrapper {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .file-input-wrapper input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .file-btn {
+            display: inline-block;
+            padding: 9px 20px;
+            background: #fff;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #444;
+            cursor: pointer;
+        }
+        #fileName {
+            font-size: 12px;
+            color: #888;
+            margin-left: 8px;
+        }
+
+        /* Classify button */
+        .classify-btn {
+            display: block;
+            padding: 10px 28px;
+            background: #2e8b9a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+        .classify-btn:hover { background: #236f7d; }
+
+        /* ── RIGHT SIDE ── */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .right-panel img {
+            max-width: 420px;
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            border: none;
+            border-top: 1px solid #ddd;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ── RESULT ── */
+        .result-container {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+        .loading { color: #2e8b9a; font-weight: 600; display: none; }
+        .prediction { font-size: 18px; font-weight: 700; margin-top: 10px; }
+        .image-preview img { max-width: 300px; margin-top: 16px; border-radius: 8px; }
+
+        /* ── FOOTER ── */
+        .footer {
+            background: #2e8b9a;
+            color: #fff;
+            text-align: center;
+            padding: 14px;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; padding: 0 20px; }
+            .right-panel img { max-width: 280px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="brand-title">
+            <a href="{{ url_for('home') }}"> AI BASED SYSTEM FOR ENHANCED CORONARY CT <span>ANGIOGRAPHY</span></a>
+        </div>
+        <ul class="menu">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}" target="_blank">About Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- PAGE TITLE -->
+    <div class="page-title">
+       
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- LEFT -->
+        <div class="left-panel">
+            <p id="desc">
+                "Build Healthy <span class="highlight">Life</span>,<br>
+                Embrace Life: Empowering You to Defeat
+                <span class="highlight">CARDIOVASCULAR<br>HEART ATTACKS</span>."
+            </p>
+
+            <p class="upload-label">Upload an image of a CCTA Scan</p>
+           
+
+            <form id="uploadForm" method="POST" action="/classify" enctype="multipart/form-data">
+                <div class="file-input-wrapper">
+                    <div class="file-btn">Select an image</div>
+                    <span id="fileName">No file chosen</span>
+                    <input type="file" name="file" id="fileInput" accept=".jpg,.jpeg,.png" required
+                        onchange="document.getElementById('fileName').textContent = this.files[0]?.name || 'No file chosen'">
+                </div>
+                <br>
+                <button type="submit" class="classify-btn">Classify</button>
+            </form>
+			<br>
+			 <p class="upload-note"><b>NOTE:</b> Only upload Heart CCTA Images</p>
+        </div>
+
+        <!-- RIGHT: Heart image -->
+        <div class="right-panel">
+            <img src="{{ url_for('static', filename='Podiatrist.jpg') }}"
+                 onerror="this.src='https://cdn-icons-png.flaticon.com/512/2966/2966327.png'"
+                 alt="Heart CCTA Illustration">
+        </div>
+
+    </div>
+
+    <hr class="divider">
+
+    <!-- RESULT -->
+    <div id="result" class="result-container">
+        <div id="loading" class="loading">Processing...</div>
+        <div id="prediction" class="prediction"></div>
+        <div id="imagePreview" class="image-preview"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        PLAQUE CLASSIFICATION AND STENOSIS DETECTION
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

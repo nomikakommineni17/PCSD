@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Coronary CT Angiography</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a1628 0%, #1a3c5e 50%, #1a6fa0 100%);
+    background-attachment: fixed; color: #e2e8f0;
+}
+body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 30%, rgba(26,143,193,0.12) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+}
+.navbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,22,40,0.7); backdrop-filter: blur(16px);
+    padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+    height: 62px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.brand { color: white; font-size: 14px; font-weight: 700; text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: 6px; list-style: none; }
+.nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 16px; border-radius: 20px; transition: all 0.2s; }
+.nav-links a:hover { background: rgba(255,255,255,0.12); color: white; }
+.nav-user { color: rgba(255,255,255,0.8); font-size: 12.5px; padding: 5px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; }
+.logout-link { color: #fca5a5 !important; }
+.logout-link:hover { background: rgba(239,68,68,0.18) !important; }
+
+.page-header { position: relative; z-index: 1; text-align: center; padding: 50px 20px 36px; }
+.header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(26,143,193,0.2); border: 1px solid rgba(26,143,193,0.35);
+    color: #7dd3fc; font-size: 11px; font-weight: 600;
+    padding: 5px 18px; border-radius: 20px; margin-bottom: 18px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+}
+.page-header h1 { font-size: 28px; font-weight: 700; color: white; letter-spacing: 1px; margin-bottom: 12px; }
+.page-header p { font-size: 14px; color: rgba(255,255,255,0.5); max-width: 580px; margin: 0 auto; line-height: 1.7; }
+
+.main-content { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 24px 60px; }
+
+.card {
+    background: rgba(255,255,255,0.06); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+    padding: 32px; margin-bottom: 24px;
+}
+.card h2 { font-size: 16px; font-weight: 700; color: white; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.card p { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.75; margin-bottom: 14px; }
+.card p:last-child { margin-bottom: 0; }
+
+.tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 4px; }
+.tech-item {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 18px 16px; text-align: center;
+}
+.tech-item .ti-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+.tech-item .ti-name { font-size: 13px; font-weight: 600; color: white; margin-bottom: 5px; }
+.tech-item .ti-desc { font-size: 11.5px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+@media (max-width: 600px) { .tech-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="{{ url_for('home') }}" class="brand">AI-Based System For Enhanced Coronary CT Angiography</a>
+    <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About Us</a></li>
+        {% if session.username %}
+            <li><span class="nav-user">
+                {% if session.role == 'doctor' %}⚕{% else %}👤{% endif %}
+                {{ session.username }} · {{ session.role | capitalize }}
+            </span></li>
+            <li><a href="{{ url_for('logout') }}" class="logout-link">Logout</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="page-header">
+    <div class="header-badge">ℹ About This System</div>
+    <h1>AI-Based Coronary CT Angiography</h1>
+    <p>An intelligent system for automated plaque detection and stenosis analysis using deep learning on coronary CT angiography images.</p>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>🎯 Project Overview</h2>
+        <p>This system leverages Convolutional Neural Networks (CNNs) to automatically detect arterial plaque in coronary CT angiography images. By training on labelled CT scan datasets, the model learns to distinguish between normal arteries and those containing calcified or cholesterol plaques.</p>
+        <p>The system provides instant classification results, confidence scores, stenosis analysis, and clinical precautions — supporting doctors in early diagnosis and treatment planning.</p>
+    </div>
+
+    <div class="card">
+        <h2>🧠 Model Architecture</h2>
+        <p>The CNN uses a sequential pipeline: two convolutional+pooling blocks for feature extraction, followed by fully connected layers and a softmax output layer for binary classification (Normal vs Plaque).</p>
+        <div class="tech-grid" style="margin-top:16px">
+            <div class="tech-item"><span class="ti-icon">🔬</span><div class="ti-name">Conv2D × 2</div><div class="ti-desc">32 filters, 3×3 kernel, ReLU activation</div></div>
+            <div class="tech-item"><span class="ti-icon">📉</span><div class="ti-name">MaxPooling × 2</div><div class="ti-desc">2×2 pooling — spatial down-sampling</div></div>
+            <div class="tech-item"><span class="ti-icon">🧮</span><div class="ti-name">Dense Layers</div><div class="ti-desc">256 → 2 neurons, Softmax output</div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🛠 Technology Stack</h2>
+        <div class="tech-grid">
+            <div class="tech-item"><span class="ti-icon">🐍</span><div class="ti-name">Python</div><div class="ti-desc">Core language for ML and backend</div></div>
+            <div class="tech-item"><span class="ti-icon">🧠</span><div class="ti-name">TensorFlow / Keras</div><div class="ti-desc">CNN model training and inference</div></div>
+            <div class="tech-item"><span class="ti-icon">👁</span><div class="ti-name">OpenCV</div><div class="ti-desc">CT image loading and preprocessing</div></div>
+            <div class="tech-item"><span class="ti-icon">🌶</span><div class="ti-name">Flask</div><div class="ti-desc">Web framework and routing</div></div>
+            <div class="tech-item"><span class="ti-icon">📊</span><div class="ti-name">Matplotlib / Seaborn</div><div class="ti-desc">Training graphs and confusion matrix</div></div>
+            <div class="tech-item"><span class="ti-icon">📐</span><div class="ti-name">scikit-learn</div><div class="ti-desc">Metrics: accuracy, F1, precision, recall</div></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

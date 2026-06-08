@@ -1,0 +1,114 @@
+{% extends 'base4.html' %}
+{% block title %}Register Patient{% endblock %}
+
+{% block body %}
+<div class="page-md">
+  <div style="margin-bottom:24px">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost btn-sm">← Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title">＋ Register New Patient</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px;margin-top:-8px">
+      The system will generate a unique <strong style="color:var(--accent)">Patient ID</strong>.
+      Share it along with the patient's full name so they can log in.
+    </p>
+
+    <style>
+      .form-input.is-error, .form-select.is-error {
+        border-color:#f87171 !important;
+        box-shadow:0 0 0 3px rgba(248,113,113,0.12);
+      }
+      .field-error {
+        color:#fca5a5; font-size:11.5px; margin-top:5px;
+        display:flex; align-items:center; gap:5px;
+      }
+      .field-error::before { content:'⚠'; font-size:12px; }
+    </style>
+
+    <form method="POST" novalidate>
+      <div class="grid-2">
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Full Name *</label>
+          <input class="form-input {% if errors is defined and errors.name %}is-error{% endif %}"
+                 type="text" name="name"
+                 value="{{ form.name if form is defined else '' }}"
+                 placeholder="e.g. Rahul Verma" required>
+          {% if errors is defined and errors.name %}
+            <div class="field-error">{{ errors.name }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Age *</label>
+          <input class="form-input {% if errors is defined and errors.age %}is-error{% endif %}"
+                 type="number" name="age"
+                 value="{{ form.age if form is defined else '' }}"
+                 placeholder="e.g. 45" min="1" max="120" required>
+          {% if errors is defined and errors.age %}
+            <div class="field-error">{{ errors.age }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Gender *</label>
+          <select class="form-select {% if errors is defined and errors.gender %}is-error{% endif %}"
+                  name="gender" required>
+            <option value="">Select</option>
+            <option value="Male"   {% if form is defined and form.gender == 'Male'   %}selected{% endif %}>Male</option>
+            <option value="Female" {% if form is defined and form.gender == 'Female' %}selected{% endif %}>Female</option>
+            <option value="Other"  {% if form is defined and form.gender == 'Other'  %}selected{% endif %}>Other</option>
+          </select>
+          {% if errors is defined and errors.gender %}
+            <div class="field-error">{{ errors.gender }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input {% if errors is defined and errors.phone %}is-error{% endif %}"
+                 type="tel" name="phone"
+                 value="{{ form.phone if form is defined else '' }}"
+                 placeholder="e.g. 9876543210">
+          {% if errors is defined and errors.phone %}
+            <div class="field-error">{{ errors.phone }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Blood Group</label>
+          <select class="form-select {% if errors is defined and errors.blood_group %}is-error{% endif %}"
+                  name="blood_group">
+            <option value="">Select</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}" {% if form is defined and form.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+          {% if errors is defined and errors.blood_group %}
+            <div class="field-error">{{ errors.blood_group }}</div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn btn-primary" type="submit" style="flex:1;justify-content:center;padding:13px">
+          Register Patient &amp; Generate ID
+        </button>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost" style="padding:13px 20px">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:18px;background:rgba(56,189,248,0.05);border-color:rgba(56,189,248,0.15)">
+    <div style="font-size:13px;color:var(--muted2);line-height:1.7">
+      <strong style="color:var(--accent)">How patient access works:</strong><br>
+      After registration, the system generates a unique Patient ID (e.g.
+      <code style="color:var(--accent);background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:12px">CTA-A3F2</code>).
+      Share this ID and the patient's registered full name with them.
+      They use these two pieces of information to log into the patient portal and view only their own scan results.
+    </div>
+  </div>
+</div>
+{% endblock %}

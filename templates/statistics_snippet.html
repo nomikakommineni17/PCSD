@@ -1,0 +1,83 @@
+<!-- ── ADD THIS BLOCK INSIDE YOUR EXISTING statistics.html ──────────────────
+
+    Place this after your existing metrics/confusion matrix section.
+    The is_doctor flag is passed from app.py — doctors see everything,
+    patients see only the basic metrics table.
+-->
+
+<!-- BASIC METRICS — visible to both Doctor and Patient -->
+<div class="metrics-section">
+    <h2>Model Performance Metrics</h2>
+    <table class="metrics-table">
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Accuracy</td> <td>{{ "%.2f"|format(metrics['Accuracy'])  }}%</td></tr>
+        <tr><td>Precision</td><td>{{ "%.2f"|format(metrics['Precision']) }}%</td></tr>
+        <tr><td>Recall</td>   <td>{{ "%.2f"|format(metrics['Recall'])    }}%</td></tr>
+        <tr><td>F1 Score</td> <td>{{ "%.2f"|format(metrics['F1 Score'])  }}%</td></tr>
+    </table>
+</div>
+
+<!-- ── DOCTOR-ONLY SECTIONS ──────────────────────────────────────────────── -->
+{% if is_doctor %}
+
+    <!-- Confusion Matrix -->
+    <div class="doctor-section">
+        <h2>🔬 Confusion Matrix <span class="doctor-badge">Doctor View</span></h2>
+        <img src="{{ conf_path }}" alt="Confusion Matrix"
+             style="max-width:100%; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+    </div>
+
+    <!-- Training Graph -->
+    <div class="doctor-section">
+        <h2>📈 Training Graph <span class="doctor-badge">Doctor View</span></h2>
+        <img src="{{ training_graph }}" alt="Training Graph"
+             style="max-width:100%; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+    </div>
+
+{% else %}
+    <!-- Patient — polite access note -->
+    <div class="patient-note">
+        ℹ️ Detailed charts (Confusion Matrix &amp; Training Graph) are available to Doctors only.
+    </div>
+{% endif %}
+
+<!-- ── SUGGESTED CSS — add to your style.css or inside a <style> tag ───────
+
+.doctor-section {
+    margin: 30px 0;
+    padding: 20px;
+    background: #eef7ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+}
+.doctor-badge {
+    font-size: 11px;
+    background: #1a3c5e;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 12px;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+.patient-note {
+    margin: 20px 0;
+    padding: 14px 18px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    color: #166534;
+    font-size: 14px;
+}
+.metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+.metrics-table th, .metrics-table td {
+    padding: 10px 16px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+.metrics-table th { background: #1a3c5e; color: white; }
+.metrics-table tr:nth-child(even) { background: #f8fafc; }
+-->

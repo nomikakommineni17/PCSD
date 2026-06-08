@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Plaque Classification System</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a3c5e 0%, #2d6a9f 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+            padding: 40px 44px;
+            width: 100%;
+            max-width: 450px;
+        }
+        .logo-title {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+        .logo-title .heart { font-size: 38px; display: block; margin-bottom: 6px; }
+        .logo-title h2 {
+            font-size: 17px;
+            color: #1a3c5e;
+            margin: 0 0 3px 0;
+            line-height: 1.4;
+        }
+        .logo-title p { color: #6b7280; font-size: 12.5px; margin: 0; }
+
+        h3 { text-align: center; font-size: 21px; color: #1a3c5e; margin-bottom: 22px; }
+
+        /* Role tabs */
+        .role-tabs {
+            display: flex;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #1a3c5e;
+            margin-bottom: 22px;
+        }
+        .role-tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #1a3c5e;
+            background: #fff;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+            border-right: 1px solid #1a3c5e;
+        }
+        .role-tab:last-child { border-right: none; }
+        .role-tab.active { background: #1a3c5e; color: #fff; }
+        .role-tab .icon { font-size: 22px; display: block; margin-bottom: 3px; }
+
+        /* Access badge shown below tabs */
+        .access-badge {
+            text-align: center;
+            font-size: 12px;
+            color: #6b7280;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 20px;
+        }
+        .access-badge.doctor-badge  { background: #eef7ff; border-color: #bfdbfe; color: #1e40af; }
+        .access-badge.patient-badge { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+
+        /* Form */
+        .form-group { margin-bottom: 17px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: #1a3c5e; }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #1a3c5e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .btn-login:hover { background: #14304e; }
+
+        /* Flash messages */
+        .flash {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
+        .flash.danger  { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
+        .flash.warning { background:#fff3cd; color:#856404; border:1px solid #ffeeba; }
+        .flash.info    { background:#d1ecf1; color:#0c5460; border:1px solid #bee5eb; }
+
+        /* Credentials hint */
+        .hint-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-top: 18px;
+            font-size: 12px;
+            color: #4b5563;
+        }
+        .hint-box strong { display: block; margin-bottom: 6px; color: #1a3c5e; }
+        .hint-box table { width: 100%; border-collapse: collapse; }
+        .hint-box td { padding: 2px 6px; }
+        .hint-box td:first-child { font-weight: 600; width: 38%; }
+        .hint-divider { border: none; border-top: 1px dashed #e2e8f0; margin: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="logo-title">
+            <span class="heart">❤️</span>
+            <h2>Plaque Classification &amp; Stenosis Detection</h2>
+            <p>AI Based Coronary CT Angiography System</p>
+        </div>
+
+        <h3>Login to Your Account</h3>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Role selector tabs -->
+        <div class="role-tabs">
+            <button type="button" class="role-tab active" id="tab-doctor"
+                    onclick="selectRole('doctor')">
+                <span class="icon">🩺</span> Doctor
+            </button>
+            <button type="button" class="role-tab" id="tab-patient"
+                    onclick="selectRole('patient')">
+                <span class="icon">🧑‍⚕️</span> Patient
+            </button>
+        </div>
+
+        <!-- Dynamic access info badge -->
+        <div class="access-badge doctor-badge" id="access-info">
+            🩺 <strong>Doctor Access:</strong> Upload &amp; Classify + Full Statistics, Confusion Matrix &amp; Training Graph
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <!-- Credentials reference -->
+        <div class="hint-box">
+            <strong>📋 Login Credentials</strong>
+            <table>
+                <tr><td>doctor1</td><td>doctor123</td></tr>
+                <tr><td>doctor2</td><td>doctor456</td></tr>
+            </table>
+            <hr class="hint-divider">
+            <table>
+                <tr><td>patient1</td><td>patient123</td></tr>
+                <tr><td>patient2</td><td>patient456</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const doctorCredentials  = [['doctor1','doctor123'],['doctor2','doctor456']];
+        const patientCredentials = [['patient1','patient123'],['patient2','patient456']];
+        let credIndex = { doctor: 0, patient: 0 };
+
+        const accessInfo = {
+            doctor:  '🩺 <strong>Doctor Access:</strong> Upload &amp; Classify + Full Statistics, Confusion Matrix &amp; Training Graph',
+            patient: '🟢 <strong>Patient Access:</strong> Upload &amp; Classify + Basic Statistics'
+        };
+        const accessClass = { doctor: 'doctor-badge', patient: 'patient-badge' };
+
+        function selectRole(role) {
+            // Highlight active tab
+            document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + role).classList.add('active');
+
+            // Update access badge
+            const badge = document.getElementById('access-info');
+            badge.innerHTML = accessInfo[role];
+            badge.className = 'access-badge ' + accessClass[role];
+
+            // Auto-fill credentials for convenience
+            const creds = role === 'doctor' ? doctorCredentials : patientCredentials;
+            const pair  = creds[credIndex[role] % creds.length];
+            document.getElementById('username').value = pair[0];
+            document.getElementById('password').value = pair[1];
+            credIndex[role]++;
+        }
+
+        // Pre-fill doctor credentials on load
+        document.getElementById('username').value = 'doctor1';
+        document.getElementById('password').value = 'doctor123';
+    </script>
+</body>
+</html>
